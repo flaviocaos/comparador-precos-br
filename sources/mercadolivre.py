@@ -7,7 +7,7 @@ Documentação: https://developers.mercadolivre.com.br
 import requests
 import pandas as pd
 
-BASE_URL = "https://api.mercadolivre.com.br"
+BASE_URL = "https://api.mercadolibre.com"
 SITE_ID  = "MLB"  # Brasil
 
 HEADERS = {"User-Agent": "comparador-precos-br/1.0"}

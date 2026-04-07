@@ -194,6 +194,9 @@ if buscar and query.strip():
         st.warning("😕 Nenhum resultado encontrado. Tente outro termo.")
         st.stop()
 
+    # Remove produtos com preço zero ou nulo
+    df_raw = df_raw[df_raw["price"] > 0].reset_index(drop=True)
+
     # Filtros e ordenação
     df = filter_results(df_raw, condition=condition,
                         min_price=min_price if min_price > 0 else None,
@@ -254,30 +257,32 @@ if buscar and query.strip():
         bars = ""
         for i, r in source_stats.iterrows():
             color = SOURCE_COLORS.get(r["source"], "#667eea")
-            icon  = SOURCE_ICONS.get(r["source"], "🛍️")
+            icon  = SOURCE_ICONS.get(r["source"], "")
             bw_min  = int((r["min"]  / max_val) * 380)
             bw_mean = int((r["mean"] / max_val) * 380)
             bw_max  = int((r["max"]  / max_val) * 380)
             y = 40 + i * 80
             bars += f"""
-            <text x="5" y="{y+12}" font-size="12" font-weight="700" fill="#1a1a2e">{icon} {r['source']}</text>
+            <text x="5" y="{y+12}" font-size="12" font-weight="700" fill="#1a1a2e">{r['source']}</text>
             <rect x="150" y="{y}" width="{bw_max}" height="14" fill="{color}" opacity="0.25" rx="4"/>
             <rect x="150" y="{y+16}" width="{bw_mean}" height="14" fill="{color}" opacity="0.6" rx="4"/>
             <rect x="150" y="{y+32}" width="{bw_min}" height="14" fill="{color}" opacity="1.0" rx="4"/>
-            <text x="{155+bw_max}" y="{y+12}" font-size="9" fill="#555">máx R${r['max']:.0f}</text>
-            <text x="{155+bw_mean}" y="{y+28}" font-size="9" fill="#555">méd R${r['mean']:.0f}</text>
-            <text x="{155+bw_min}" y="{y+44}" font-size="9" fill="#555">mín R${r['min']:.0f}</text>
+            <text x="{155+bw_max}" y="{y+12}" font-size="9" fill="#555">max R${r['max']:.0f}</text>
+            <text x="{155+bw_mean}" y="{y+28}" font-size="9" fill="#555">med R${r['mean']:.0f}</text>
+            <text x="{155+bw_min}" y="{y+44}" font-size="9" fill="#555">min R${r['min']:.0f}</text>
             """
 
         h = 60 + len(source_stats) * 80
-        st.markdown(f"""
-        <svg viewBox="0 0 580 {h}" xmlns="http://www.w3.org/2000/svg"
+        svg_code = f"""<svg viewBox="0 0 580 {h}" xmlns="http://www.w3.org/2000/svg"
              style="width:100%;max-width:700px;display:block;margin:0 auto;">
           <text x="290" y="22" text-anchor="middle" font-size="14"
-                font-weight="800" fill="#1a1a2e">Comparativo de Preços por Fonte</text>
+                font-weight="800" fill="#1a1a2e">Comparativo de Precos por Fonte</text>
           {bars}
-        </svg>
-        """, unsafe_allow_html=True)
+        </svg>"""
+
+        components.html(f"""<!DOCTYPE html><html><head>
+        <style>body{{margin:0;padding:0;background:transparent;}}</style>
+        </head><body>{svg_code}</body></html>""", height=h+20, scrolling=False)
 
     # ── TAB 3: Ranking ──
     with tab3:
